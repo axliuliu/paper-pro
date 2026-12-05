@@ -3,24 +3,32 @@ package io.papermc.paper.fakeplayer.online;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 
-import java.util.List;
+import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Counts only real connected players. NPC/fake-player entities must not be
+ * Counts only real connected players. NPC/fake-player entries must not be
  * added to {@link #realPlayers}.
  */
 public final class OnlineCountService {
 
     private final Set<UUID> realPlayers = ConcurrentHashMap.newKeySet();
-    private final List<Runnable> refreshListeners = new CopyOnWriteArrayList<>();
+    private final java.util.List<Runnable> refreshListeners = new CopyOnWriteArrayList<>();
     private Server server;
 
     public void start(Server server) {
         this.server = server;
+    }
+
+    public void sync(Collection<? extends Player> players) {
+        realPlayers.clear();
+        for (Player player : players) {
+            realPlayers.add(player.getUniqueId());
+        }
+        refresh();
     }
 
     public void handleJoin(Player player) {
