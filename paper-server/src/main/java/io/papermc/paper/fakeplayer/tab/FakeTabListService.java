@@ -5,7 +5,6 @@ import io.papermc.paper.fakeplayer.display.TabListFormatter;
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import org.bukkit.Server;
@@ -72,13 +71,20 @@ public final class FakeTabListService {
                 0,
                 GameType.SURVIVAL,
                 displayName,
-                ClientInformation.createDefault()
+                true,
+                0,
+                null
         );
 
         ClientboundPlayerInfoUpdatePacket packet = new ClientboundPlayerInfoUpdatePacket(
                 EnumSet.of(
                         ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,
-                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_HAT,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LIST_ORDER
                 ),
                 entry
         );
