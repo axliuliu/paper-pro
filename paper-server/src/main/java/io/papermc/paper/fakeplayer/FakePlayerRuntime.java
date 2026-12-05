@@ -43,22 +43,26 @@ public final class FakePlayerRuntime {
                 if (server != null) {
                     tabService.refresh(server);
                 }
-                sleep(2000);
+                Thread.sleep(2000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
             } catch (Throwable t) {
-                sleep(2000);
+                sleepQuietly();
             }
+        }
+    }
+
+    private void sleepQuietly() {
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
     private void shutdown() {
         running = false;
         countService.shutdown();
-    }
-
-    private static void sleep(long millis) throws InterruptedException {
-        Thread.sleep(millis);
     }
 }
