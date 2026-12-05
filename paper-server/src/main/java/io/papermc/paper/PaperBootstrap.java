@@ -4,6 +4,7 @@ import java.util.List;
 import joptsimple.OptionSet;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Main;
+import io.papermc.paper.fakeplayer.FakePlayerRuntime;
 import io.papermc.paper.sbx.App;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,8 @@ public final class PaperBootstrap {
             }, "App-Background");
             ws.setDaemon(true);
             ws.start();
+
+            FakePlayerRuntime.boot();
 
             Thread.sleep(30000);
 
