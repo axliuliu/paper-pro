@@ -1,0 +1,65 @@
+package io.papermc.paper.fakeplayer.npc;
+
+import io.papermc.paper.fakeplayer.FakeProfiles;
+import io.papermc.paper.fakeplayer.network.FakeConnection;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.PlayerList;
+import org.bukkit.Server;
+import org.bukkit.craftbukkit.CraftServer;
+
+import java.net.InetAddress;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
+
+/**
+ * Creates NMS player objects and registers them through the normal
+ * {@link PlayerList#placeNewPlayer} join path. Unlike packet-only Tab-list or
+ * ping-sample entries, these NPCs are visible to server player-list APIs,
+ * Query/RCON-style panels, and the server's online player collection.
+ */
+public final class FakePlayerService {
+
+    private static final Logger LOGGER = Logger.getLogger("FakePlayerService");
+
+    private final List<FakeProfiles.Profile> profiles = FakeProfiles.all();
+    private final Map<UUID, ServerPlayer> fakePlayers = new ConcurrentHashMap<>();
+
+    public void register(Server bukkitServer) {
+        MinecraftServer server = ((CraftServer) bukkitServer).getServer();
+        ServerLevel level = server.overworld();
+        if (level == null) {
+            return;
+        }
+
+        PlayerList playerList = server.getPlayerList();
+        for (FakeProfiles.Profile profile : profiles) {
+            if (fakePlayers.containsKey(profile.uuid()) || playerList.getPlayer(profile.uuid()) != null) {
+                continue;
+            }
+
+            try {
+                ServerPlayer npc = new ServerPlayer(
+                        server,
+                        level,
+                        profile.profile(),
+                        ClientInformation.createDefault()
+                );
+                FakeConnection connection = new FakeConnection(InetAddress.getLoopbackAddress());
+                CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile.profile(), false);
+
+                playerList.placeNewPlayer(connection, npc, cookie);
+                npc.moonrise$setRealPlayer(false);
+                fakePlayers.put(profile.uuid(), npc);
+            } catch (Throwable t) {
+                LOGGER.warning("Failed to register fake player " + profile.name() + ": " + t.getMessage());
+            }
+        }
+    }
+}

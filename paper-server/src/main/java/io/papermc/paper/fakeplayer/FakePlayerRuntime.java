@@ -1,22 +1,24 @@
 package io.papermc.paper.fakeplayer;
 
+import io.papermc.paper.fakeplayer.npc.FakePlayerService;
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
-import io.papermc.paper.fakeplayer.status.StatusSampleService;
 import io.papermc.paper.fakeplayer.tab.FakeTabListService;
+import net.minecraft.server.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
+import org.bukkit.craftbukkit.CraftServer;
 
 /**
- * Daemon runtime that keeps the real-player count, synthetic Tab-list entries,
- * and ping-response player sample refreshed without a separate Bukkit plugin.
+ * Daemon runtime that registers NPC players in the normal server player list
+ * and refreshes the Tab-list count without a separate Bukkit plugin.
  */
 public final class FakePlayerRuntime {
 
     private static FakePlayerRuntime instance;
 
     private final OnlineCountService countService = new OnlineCountService();
+    private final FakePlayerService playerService = new FakePlayerService();
     private final FakeTabListService tabService = new FakeTabListService(countService);
-    private final StatusSampleService statusService = new StatusSampleService();
     private volatile boolean running;
 
     private FakePlayerRuntime() {
@@ -43,8 +45,9 @@ public final class FakePlayerRuntime {
             try {
                 Server server = Bukkit.getServer();
                 if (server != null) {
+                    MinecraftServer nmsServer = ((CraftServer) server).getServer();
+                    nmsServer.execute(() -> playerService.register(server));
                     tabService.refresh(server);
-                    statusService.apply(server);
                 }
                 Thread.sleep(2000);
             } catch (InterruptedException e) {
