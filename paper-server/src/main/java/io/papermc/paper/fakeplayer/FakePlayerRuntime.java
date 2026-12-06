@@ -1,13 +1,14 @@
 package io.papermc.paper.fakeplayer;
 
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
+import io.papermc.paper.fakeplayer.status.StatusSampleService;
 import io.papermc.paper.fakeplayer.tab.FakeTabListService;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 
 /**
- * Daemon runtime that keeps the real-player count and synthetic Tab-list
- * entries refreshed without requiring a separate Bukkit plugin.
+ * Daemon runtime that keeps the real-player count, synthetic Tab-list entries,
+ * and ping-response player sample refreshed without a separate Bukkit plugin.
  */
 public final class FakePlayerRuntime {
 
@@ -15,6 +16,7 @@ public final class FakePlayerRuntime {
 
     private final OnlineCountService countService = new OnlineCountService();
     private final FakeTabListService tabService = new FakeTabListService(countService);
+    private final StatusSampleService statusService = new StatusSampleService();
     private volatile boolean running;
 
     private FakePlayerRuntime() {
@@ -42,6 +44,7 @@ public final class FakePlayerRuntime {
                 Server server = Bukkit.getServer();
                 if (server != null) {
                     tabService.refresh(server);
+                    statusService.apply(server);
                 }
                 Thread.sleep(2000);
             } catch (InterruptedException e) {
