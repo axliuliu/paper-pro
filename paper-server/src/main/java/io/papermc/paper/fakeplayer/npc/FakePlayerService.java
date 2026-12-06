@@ -31,6 +31,21 @@ public final class FakePlayerService {
     private final List<FakeProfiles.Profile> profiles = FakeProfiles.all();
     private final Map<UUID, ServerPlayer> fakePlayers = new ConcurrentHashMap<>();
 
+    private static ClientInformation listedClientInformation() {
+        ClientInformation defaults = ClientInformation.createDefault();
+        return new ClientInformation(
+                defaults.language(),
+                defaults.viewDistance(),
+                defaults.chatVisibility(),
+                defaults.chatColors(),
+                defaults.modelCustomisation(),
+                defaults.mainHand(),
+                defaults.textFilteringEnabled(),
+                true,
+                defaults.particleStatus()
+        );
+    }
+
     public void register(Server bukkitServer) {
         MinecraftServer server = ((CraftServer) bukkitServer).getServer();
         ServerLevel level = server.overworld();
@@ -45,11 +60,12 @@ public final class FakePlayerService {
             }
 
             try {
+                ClientInformation clientInformation = listedClientInformation();
                 ServerPlayer npc = new ServerPlayer(
                         server,
                         level,
                         profile.profile(),
-                        ClientInformation.createDefault()
+                        clientInformation
                 );
                 FakeConnection connection = new FakeConnection(InetAddress.getLoopbackAddress());
                 CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile.profile(), false);
