@@ -35,7 +35,8 @@ public final class StatusSampleService {
         }
 
         MinecraftServer nmsServer = ((CraftServer) server).getServer();
-        ServerStatus oldStatus;n        try {
+        ServerStatus oldStatus;
+        try {
             oldStatus = (ServerStatus) statusField.get(nmsServer);
         } catch (ReflectiveOperationException e) {
             return;
