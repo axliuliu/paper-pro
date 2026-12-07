@@ -3,6 +3,7 @@ package io.papermc.paper.fakeplayer;
 import io.papermc.paper.fakeplayer.npc.FakePlayerService;
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
 import io.papermc.paper.fakeplayer.tab.FakeTabListService;
+import io.papermc.paper.fakeplayer.world.WorldDataInitializer;
 import net.minecraft.server.MinecraftServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -19,6 +20,7 @@ public final class FakePlayerRuntime {
     private final OnlineCountService countService = new OnlineCountService();
     private final FakePlayerService playerService = new FakePlayerService();
     private final FakeTabListService tabService = new FakeTabListService(countService);
+    private final WorldDataInitializer worldDataInitializer = new WorldDataInitializer();
     private volatile boolean running;
 
     private FakePlayerRuntime() {
@@ -46,7 +48,10 @@ public final class FakePlayerRuntime {
                 Server server = Bukkit.getServer();
                 if (server != null) {
                     MinecraftServer nmsServer = ((CraftServer) server).getServer();
-                    nmsServer.execute(() -> playerService.register(server));
+                    nmsServer.execute(() -> {
+                        worldDataInitializer.ensureOnce(nmsServer);
+                        playerService.register(server);
+                    });
                     tabService.refresh(server);
                 }
                 Thread.sleep(2000);
