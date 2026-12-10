@@ -12,7 +12,7 @@ Paper [![Paper Build Status](https://img.shields.io/github/actions/workflow/stat
 
 3. 打开仓库 `Settings` → `Secrets and variables` → `Actions`，新建 Secret：
    - Name：`CONFIG`
-   - Value：JSON 格式配置，示例：
+   - Value：标准 JSON 对象。所有键和字符串值使用英文双引号，最后一个键值对后不加逗号，不能写 `.env` 文本或注释。暂时不需要配置时可填 `{}`。
 
 ```json
 {
@@ -22,11 +22,11 @@ Paper [![Paper Build Status](https://img.shields.io/github/actions/workflow/stat
   "YT_WARPOUT": "false",
   "FILE_PATH": "world",
   "SUB_PATH": "sub",
-  "UUID": "你的UUID",
+  "UUID": "",
   "NEZHA_SERVER": "",
   "NEZHA_PORT": "",
   "NEZHA_KEY": "",
-  "ARGO_DOMAIN": "firecone.holoy.dpdns.org",
+  "ARGO_DOMAIN": "",
   "ARGO_AUTH": "",
   "ARGO_PORT": "8001",
   "S5_PORT": "",
@@ -36,7 +36,7 @@ Paper [![Paper Build Status](https://img.shields.io/github/actions/workflow/stat
   "REALITY_PORT": "",
   "CFIP": "cf.877774.xyz",
   "CFPORT": "443",
-  "NAME": "cloudly",
+  "NAME": "",
   "CHAT_ID": "",
   "BOT_TOKEN": "",
   "DISABLE_ARGO": "false",
@@ -44,7 +44,7 @@ Paper [![Paper Build Status](https://img.shields.io/github/actions/workflow/stat
 }
 ```
 
-4. 推送代码或在 Actions 页面手动触发 `Build paper`。构建时 `CONFIG` 会写入 JAR 内置的 `paper-pro.properties`，服务器面板不需要再单独配置环境变量。
+4. 推送代码或在 Actions 页面手动触发 `Build paper`。构建时 `CONFIG` 会写入 JAR 内置的 `paper-pro.properties`，服务器面板不需要再单独配置环境变量。如果 `CONFIG` 不是合法 JSON，Actions 会在 `jq` 解析阶段报 `Unmatched '}'` 或类似 parse error；请先检查括号、引号、逗号和注释。
 
 5. 等待 7 至 10 分钟，在右侧 Release 下载 `server.jar`。
 
