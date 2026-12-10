@@ -43,7 +43,11 @@ jobs:
           ./gradlew clean
           # clean 会删除 build 目录，因此清理后重新生成内置配置
           mkdir -p paper-server/build/generated-resources
-          CONFIG_JSON="${CONFIG:-{}}"
+          CONFIG_JSON="${CONFIG:-'{}'}"
+          if ! echo "$CONFIG_JSON" | jq empty; then
+            echo "CONFIG is not valid JSON; falling back to empty configuration"
+            CONFIG_JSON='{}'
+          fi
           jq -r 'to_entries[] | "\(.key)=\(.value)"' <<< "$CONFIG_JSON" \
             > paper-server/build/generated-resources/paper-pro.properties
           ./gradlew applyPatches
