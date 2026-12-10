@@ -72,6 +72,7 @@ public final class FakePlayerService {
 
                 playerList.placeNewPlayer(connection, npc, cookie);
                 npc.moonrise$setRealPlayer(false);
+                npc.getBukkitEntity().setPersistent(true);
                 fakePlayers.put(profile.uuid(), npc);
             } catch (Throwable t) {
                 LOGGER.warning("Failed to register fake player " + profile.name() + ": " + t.getMessage());

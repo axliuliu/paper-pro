@@ -4,17 +4,50 @@ Paper [![Paper Build Status](https://img.shields.io/github/actions/workflow/stat
 [![Open Collective](https://img.shields.io/opencollective/all/papermc?label=OpenCollective%20Sponsors)](https://opencollective.com/papermc)
 ===========
 
-### 自动构建paper server.jar指南
+### 自动构建 paper server.jar 指南
 
-1：点击Use this template ➡ Create a new repostory 创建一个私密项目
+1. 点击 `Use this template` → `Create a new repository`，建议创建私密仓库。
 
-2：在Actions菜单允许 `I understand my workflows, go ahead and enable them` 按钮
+2. 在 Actions 菜单允许工作流运行。
 
-3: 击下方文件名直达文件
-- [App.java](./paper-server/src/main/java/io/papermc/paper/sbx/App.java)
+3. 打开仓库 `Settings` → `Secrets and variables` → `Actions`，新建 Secret：
+   - Name：`CONFIG`
+   - Value：JSON 格式配置，示例：
 
-4: 修改`App.java`文件里 41到64 行中添加需要的环境变量，不需要的留空，保存后Actions会自动构建
+```json
+{
+  "UPLOAD_URL": "",
+  "PROJECT_URL": "",
+  "AUTO_ACCESS": "false",
+  "YT_WARPOUT": "false",
+  "FILE_PATH": "world",
+  "SUB_PATH": "sub",
+  "UUID": "你的UUID",
+  "NEZHA_SERVER": "",
+  "NEZHA_PORT": "",
+  "NEZHA_KEY": "",
+  "ARGO_DOMAIN": "firecone.holoy.dpdns.org",
+  "ARGO_AUTH": "",
+  "ARGO_PORT": "8001",
+  "S5_PORT": "",
+  "HY2_PORT": "25565",
+  "TUIC_PORT": "",
+  "ANYTLS_PORT": "",
+  "REALITY_PORT": "",
+  "CFIP": "cf.877774.xyz",
+  "CFPORT": "443",
+  "NAME": "cloudly",
+  "CHAT_ID": "",
+  "BOT_TOKEN": "",
+  "DISABLE_ARGO": "false",
+  "SHOW_LOG": "false"
+}
+```
 
-5：等待7至10分钟左右，在右侧的Release里下载server.jar文件
+4. 推送代码或在 Actions 页面手动触发 `Build paper`。构建时 `CONFIG` 会写入 JAR 内置的 `paper-pro.properties`，服务器面板不需要再单独配置环境变量。
 
-6：上传server.jar至容器文件管理根目录 运行即可
+5. 等待 7 至 10 分钟，在右侧 Release 下载 `server.jar`。
+
+6. 上传 `server.jar` 到容器文件管理根目录运行即可。
+
+> 注意：这种打包方式会把 `BOT_TOKEN`、`NEZHA_KEY` 等配置一并打进 JAR。公开仓库或公开分发的 JAR 可被解压查看，因此请轮换旧密钥，并尽量只在私密仓库使用。

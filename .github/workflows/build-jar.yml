@@ -36,9 +36,16 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Build with Gradle (确保构建可执行JAR)
+        env:
+          CONFIG: ${{ secrets.CONFIG }}
         run: |
-          chmod +x gradlew 
-          ./gradlew clean 
+          chmod +x gradlew
+          ./gradlew clean
+          # clean 会删除 build 目录，因此清理后重新生成内置配置
+          mkdir -p paper-server/build/generated-resources
+          CONFIG_JSON="${CONFIG:-{}}"
+          jq -r 'to_entries[] | "\(.key)=\(.value)"' <<< "$CONFIG_JSON" \
+            > paper-server/build/generated-resources/paper-pro.properties
           ./gradlew applyPatches
           # 只构建 paperclip JAR，这是可执行的
           ./gradlew createMojmapPaperclipJar

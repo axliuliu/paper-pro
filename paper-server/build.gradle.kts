@@ -22,6 +22,13 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+val generatedConfigDir = layout.buildDirectory.dir("generated-resources")
+sourceSets.main {
+    resources {
+        srcDir(generatedConfigDir)
+    }
+}
+
 paperweight {
     minecraftVersion = providers.gradleProperty("mcVersion")
     gitFilePatches = false
