@@ -9,6 +9,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.craftbukkit.CraftServer;
 
+import java.util.UUID;
+
 /**
  * Daemon runtime that registers NPC players after the server has finished
  * loading, and refreshes Tab-list state on the server's main thread.
