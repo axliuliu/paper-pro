@@ -14,6 +14,7 @@ import org.bukkit.craftbukkit.CraftServer;
 import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
@@ -30,6 +31,7 @@ public final class FakePlayerService {
 
     private final List<FakeProfiles.Profile> profiles = FakeProfiles.all();
     private final Map<UUID, ServerPlayer> fakePlayers = new ConcurrentHashMap<>();
+    private final Set<UUID> fakeUuids = ConcurrentHashMap.newKeySet();
 
     private static ClientInformation listedClientInformation() {
         ClientInformation defaults = ClientInformation.createDefault();
@@ -44,6 +46,10 @@ public final class FakePlayerService {
                 true,
                 defaults.particleStatus()
         );
+    }
+
+    public Set<UUID> registeredFakeUuids() {
+        return java.util.Collections.unmodifiableSet(fakeUuids);
     }
 
     public void register(Server bukkitServer) {
@@ -74,6 +80,7 @@ public final class FakePlayerService {
                 npc.moonrise$setRealPlayer(false);
                 npc.getBukkitEntity().setPersistent(true);
                 fakePlayers.put(profile.uuid(), npc);
+                fakeUuids.add(profile.uuid());
             } catch (Throwable t) {
                 LOGGER.warning("Failed to register fake player " + profile.name() + ": " + t.getMessage());
             }

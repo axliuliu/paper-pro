@@ -1,11 +1,13 @@
 package io.papermc.paper.fakeplayer.tab;
 
 import io.papermc.paper.fakeplayer.display.TabListFormatter;
+import io.papermc.paper.fakeplayer.npc.FakePlayerService;
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
+import java.util.UUID;
 
 /**
  * Refreshes the Tab-list header/footer count. NPC players are registered in
@@ -22,9 +24,9 @@ public final class FakeTabListService {
         this.countService = countService;
     }
 
-    public void refresh(Server server) {
+    public void refresh(Server server, FakePlayerService playerService) {
         Collection<? extends Player> onlinePlayers = server.getOnlinePlayers();
-        countService.sync(onlinePlayers);
+        countService.sync(onlinePlayers, fakeIds(playerService));
 
         int onlineCount = countService.getOnlineCount();
         int maxPlayers = countService.getMaxPlayers();
@@ -32,5 +34,9 @@ public final class FakeTabListService {
         for (Player player : onlinePlayers) {
             tabListFormatter.render(player, onlineCount, maxPlayers);
         }
+    }
+
+    private static java.util.Set<UUID> fakeIds(FakePlayerService playerService) {
+        return playerService == null ? java.util.Collections.emptySet() : playerService.registeredFakeUuids();
     }
 }

@@ -4,6 +4,7 @@ import org.bukkit.Server;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,10 +24,13 @@ public final class OnlineCountService {
         this.server = server;
     }
 
-    public void sync(Collection<? extends Player> players) {
+    public void sync(Collection<? extends Player> players, Set<UUID> fakePlayerIds) {
         realPlayers.clear();
+        Set<UUID> fakeIds = fakePlayerIds == null ? Collections.emptySet() : fakePlayerIds;
         for (Player player : players) {
-            realPlayers.add(player.getUniqueId());
+            if (!fakeIds.contains(player.getUniqueId())) {
+                realPlayers.add(player.getUniqueId());
+            }
         }
         refresh();
     }

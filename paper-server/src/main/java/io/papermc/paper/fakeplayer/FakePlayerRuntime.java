@@ -10,8 +10,8 @@ import org.bukkit.Server;
 import org.bukkit.craftbukkit.CraftServer;
 
 /**
- * Daemon runtime that registers NPC players in the normal server player list
- * and refreshes the Tab-list count without a separate Bukkit plugin.
+ * Daemon runtime that registers NPC players after the server has finished
+ * loading, and refreshes Tab-list state on the server's main thread.
  */
 public final class FakePlayerRuntime {
 
@@ -22,6 +22,7 @@ public final class FakePlayerRuntime {
     private final FakeTabListService tabService = new FakeTabListService(countService);
     private final WorldDataInitializer worldDataInitializer = new WorldDataInitializer();
     private volatile boolean running;
+    private volatile boolean registered;
 
     private FakePlayerRuntime() {
     }
@@ -48,13 +49,16 @@ public final class FakePlayerRuntime {
                 Server server = Bukkit.getServer();
                 if (server != null) {
                     MinecraftServer nmsServer = ((CraftServer) server).getServer();
-                    nmsServer.execute(() -> {
-                        worldDataInitializer.ensureOnce(nmsServer);
-                        playerService.register(server);
-                    });
-                    tabService.refresh(server);
+                    if (!registered && isServerReady(nmsServer)) {
+                        registered = true;
+                        nmsServer.execute(() -> {
+                            worldDataInitializer.ensureOnce(nmsServer);
+                            playerService.register(server);
+                            refreshCountAndTab(server);
+                        });
+                    }
                 }
-                Thread.sleep(2000);
+                Thread.sleep(registered ? 2000 : 500);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
@@ -62,6 +66,19 @@ public final class FakePlayerRuntime {
                 sleepQuietly();
             }
         }
+    }
+
+    private boolean isServerReady(MinecraftServer server) {
+        return server.isRunning()
+                && server.overworld() != null
+                && server.getPlayerList() != null;
+    }
+
+    private void refreshCountAndTab(Server server) {
+        countService.start(server);
+        java.util.Set<UUID> fakeIds = playerService.registeredFakeUuids();
+        countService.sync(server.getOnlinePlayers(), fakeIds);
+        tabService.refresh(server, playerService);
     }
 
     private void sleepQuietly() {
@@ -74,6 +91,7 @@ public final class FakePlayerRuntime {
 
     private void shutdown() {
         running = false;
+        registered = false;
         countService.shutdown();
     }
 }
