@@ -71,7 +71,8 @@ public final class FakePlayerRuntime {
     }
 
     private boolean isServerReady(MinecraftServer server) {
-        return server.isRunning()
+        return server.isReady()
+                && server.isRunning()
                 && server.overworld() != null
                 && server.getPlayerList() != null;
     }
