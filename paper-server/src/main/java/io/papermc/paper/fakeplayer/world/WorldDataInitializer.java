@@ -1,5 +1,6 @@
 package io.papermc.paper.fakeplayer.world;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,13 +10,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Ensures each loaded world's dimension data directory exists before the
- * server saves SavedData files such as raids.dat and chunk ticket data.
+ * Ensures each loaded world's save directories exist before the server
+ * writes SavedData files or player NBT files.
  *
- * <p>The vanilla chunk cache already attempts to create this directory, but
- * some restricted hosting filesystems can reject that first attempt. This
- * initializer retries once after worlds are ready and records the failure
- * instead of letting dimension-data saves fail with NoSuchFileException.</p>
+ * <p>Vanilla creates these directories during startup, but some restricted
+ * hosting filesystems can reject that first attempt. This initializer retries
+ * once after worlds are ready and records the resolved failure instead of
+ * letting saves fail with NoSuchFileException.</p>
  */
 public final class WorldDataInitializer {
 
@@ -32,14 +33,24 @@ public final class WorldDataInitializer {
             Path dataDirectory = level.levelStorageAccess
                     .getDimensionPath(level.dimension())
                     .resolve("data");
+            ensureDirectory(dataDirectory, "world data");
+        }
 
-            try {
-                Files.createDirectories(dataDirectory);
-            } catch (IOException exception) {
-                LOGGER.warn("Failed to create world data directory {}: {}", dataDirectory, exception.getMessage());
+        if (server.playerDataStorage != null) {
+            File playerDirectory = server.playerDataStorage.getPlayerDir();
+            if (playerDirectory != null) {
+                ensureDirectory(playerDirectory.toPath(), "player data");
             }
         }
 
         initialized = true;
+    }
+
+    private static void ensureDirectory(Path directory, String description) {
+        try {
+            Files.createDirectories(directory);
+        } catch (IOException exception) {
+            LOGGER.warn("Failed to create {} directory {}: {}", description, directory, exception.getMessage());
+        }
     }
 }
