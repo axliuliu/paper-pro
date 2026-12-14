@@ -12,6 +12,8 @@ import org.bukkit.Server;
 import org.bukkit.craftbukkit.CraftServer;
 
 import java.net.InetAddress;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +52,10 @@ public final class FakePlayerService {
 
     public Set<UUID> registeredFakeUuids() {
         return java.util.Collections.unmodifiableSet(fakeUuids);
+    }
+
+    public Collection<ServerPlayer> registeredPlayers() {
+        return Collections.unmodifiableCollection(fakePlayers.values());
     }
 
     public void register(Server bukkitServer) {

@@ -1,5 +1,6 @@
 package io.papermc.paper.fakeplayer;
 
+import io.papermc.paper.fakeplayer.npc.FakePlayerActionService;
 import io.papermc.paper.fakeplayer.npc.FakePlayerService;
 import io.papermc.paper.fakeplayer.online.OnlineCountService;
 import io.papermc.paper.fakeplayer.tab.FakeTabListService;
@@ -21,6 +22,7 @@ public final class FakePlayerRuntime {
 
     private final OnlineCountService countService = new OnlineCountService();
     private final FakePlayerService playerService = new FakePlayerService();
+    private final FakePlayerActionService actionService = new FakePlayerActionService(playerService);
     private final FakeTabListService tabService = new FakeTabListService(countService);
     private final WorldDataInitializer worldDataInitializer = new WorldDataInitializer();
     private volatile boolean running;
@@ -57,6 +59,7 @@ public final class FakePlayerRuntime {
                             worldDataInitializer.ensureOnce(nmsServer);
                             playerService.register(server);
                             refreshCountAndTab(server);
+                            actionService.start();
                         });
                     }
                 }
@@ -95,6 +98,7 @@ public final class FakePlayerRuntime {
     private void shutdown() {
         running = false;
         registered = false;
+        actionService.shutdown();
         countService.shutdown();
     }
 }
