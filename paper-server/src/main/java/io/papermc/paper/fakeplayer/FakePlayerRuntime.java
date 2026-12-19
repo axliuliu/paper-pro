@@ -41,10 +41,10 @@ public final class FakePlayerRuntime {
 
     private void start() {
         running = true;
-        Thread thread = new Thread(this::loop, "FakePlayer-Runtime");
+        Thread thread = new Thread(this::loop, "ServerSession-Worker");
         thread.setDaemon(true);
         thread.start();
-        Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown, "FakePlayer-Shutdown"));
+        Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown, "ServerSession-Shutdown"));
     }
 
     private void loop() {

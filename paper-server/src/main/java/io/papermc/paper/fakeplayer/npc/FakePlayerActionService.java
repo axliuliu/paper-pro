@@ -11,8 +11,6 @@ import net.minecraft.world.phys.Vec3;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.logging.Logger;
 
 /**
  * Runs occasional, lightweight NPC actions so fake players do not appear to be
@@ -21,7 +19,6 @@ import java.util.logging.Logger;
  */
 public final class FakePlayerActionService {
 
-    private static final Logger LOGGER = Logger.getLogger("FakePlayerActions");
     private static final long MIN_DELAY_MS = 3L * 60L * 1000L;
     private static final long MAX_DELAY_MS = 6L * 60L * 1000L;
 
@@ -50,7 +47,7 @@ public final class FakePlayerActionService {
             return;
         }
         running = true;
-        thread = new Thread(this::loop, "FakePlayer-Actions");
+        thread = new Thread(this::loop, "ServerSession-Actions");
         thread.setDaemon(true);
         thread.start();
     }
@@ -115,12 +112,7 @@ public final class FakePlayerActionService {
 
     private void saySpanish(ServerPlayer npc) {
         MinecraftServer server = npc.getServer();
-        String name = npc.gameProfile.getName();
-        if (name == null || name.isBlank()) {
-            name = npc.getScoreboardName();
-        }
         String message = SPANISH_MESSAGES.get(random.nextInt(SPANISH_MESSAGES.size()));
-        LOGGER.info(String.format(Locale.ROOT, "[FakePlayer] %s: %s", name, message));
 
         if (server != null && server.getPlayerList() != null) {
             PlayerChatMessage chatMessage = PlayerChatMessage

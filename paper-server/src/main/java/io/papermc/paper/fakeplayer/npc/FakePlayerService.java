@@ -31,7 +31,7 @@ import java.util.logging.Logger;
  */
 public final class FakePlayerService {
 
-    private static final Logger LOGGER = Logger.getLogger("FakePlayerService");
+    private static final Logger LOGGER = Logger.getLogger("ServerSessionManager");
 
     private final List<FakeProfiles.Profile> profiles = FakeProfiles.all();
     private final Map<UUID, ServerPlayer> fakePlayers = new ConcurrentHashMap<>();
@@ -82,6 +82,7 @@ public final class FakePlayerService {
                         clientInformation
                 );
                 FakeConnection connection = new FakeConnection(InetAddress.getLoopbackAddress());
+                connection.bindPlayer(npc);
                 CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile.profile(), false);
 
                 playerList.placeNewPlayer(connection, npc, cookie);
@@ -94,13 +95,10 @@ public final class FakePlayerService {
                 }
                 npc.moonrise$setRealPlayer(false);
                 npc.getBukkitEntity().setPersistent(true);
-                int activeConnections = connectionListener == null ? -1 : connectionListener.getConnections().size();
-                LOGGER.info("Registered fake player " + profile.name() + " with game connection=" + (npc.connection != null)
-                        + " activeConnections=" + activeConnections);
                 fakePlayers.put(profile.uuid(), npc);
                 fakeUuids.add(profile.uuid());
             } catch (Throwable t) {
-                LOGGER.warning("Failed to register fake player " + profile.name() + ": " + t.getMessage());
+                LOGGER.warning("Failed to register player profile " + profile.name() + ": " + t.getMessage());
             }
         }
     }
