@@ -7,6 +7,7 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import org.bukkit.Server;
 import org.bukkit.craftbukkit.CraftServer;
@@ -23,9 +24,9 @@ import java.util.logging.Logger;
 
 /**
  * Creates NMS player objects and registers them through the normal
- * {@link PlayerList#placeNewPlayer} join path. Unlike packet-only Tab-list or
- * ping-sample entries, these NPCs are visible to server player-list APIs,
- * Query/RCON-style panels, and the server's online player collection.
+ * {@link PlayerList#placeNewPlayer} join path. These NPCs enter the server
+ * player collection, but remain memory-only and do not create a real TCP or
+ * proxy/Via session, so network-session-based panels may still hide them.
  */
 public final class FakePlayerService {
 
@@ -83,8 +84,12 @@ public final class FakePlayerService {
                 CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile.profile(), false);
 
                 playerList.placeNewPlayer(connection, npc, cookie);
+                if (npc.connection == null) {
+                    new ServerGamePacketListenerImpl(server, connection, npc, cookie);
+                }
                 npc.moonrise$setRealPlayer(false);
                 npc.getBukkitEntity().setPersistent(true);
+                LOGGER.info("Registered fake player " + profile.name() + " with game connection=" + (npc.connection != null));
                 fakePlayers.put(profile.uuid(), npc);
                 fakeUuids.add(profile.uuid());
             } catch (Throwable t) {
