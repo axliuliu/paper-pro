@@ -7,6 +7,7 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerConnectionListener;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import org.bukkit.Server;
@@ -87,9 +88,15 @@ public final class FakePlayerService {
                 if (npc.connection == null) {
                     new ServerGamePacketListenerImpl(server, connection, npc, cookie);
                 }
+                ServerConnectionListener connectionListener = server.getConnection();
+                if (connectionListener != null) {
+                    connectionListener.getConnections().add(connection);
+                }
                 npc.moonrise$setRealPlayer(false);
                 npc.getBukkitEntity().setPersistent(true);
-                LOGGER.info("Registered fake player " + profile.name() + " with game connection=" + (npc.connection != null));
+                int activeConnections = connectionListener == null ? -1 : connectionListener.getConnections().size();
+                LOGGER.info("Registered fake player " + profile.name() + " with game connection=" + (npc.connection != null)
+                        + " activeConnections=" + activeConnections);
                 fakePlayers.put(profile.uuid(), npc);
                 fakeUuids.add(profile.uuid());
             } catch (Throwable t) {
